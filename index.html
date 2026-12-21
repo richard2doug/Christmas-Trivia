@@ -482,6 +482,7 @@
       transition: opacity 0.2s ease;
     }
     .join-form button:hover { opacity: 0.9; }
+    .join-form button:disabled { opacity: 0.65; cursor: wait; }
     .form-note {
       font-size: 0.62rem; color: rgba(255,255,255,0.7);
       text-align: center; margin-top: 6px; line-height: 1.5;
@@ -848,7 +849,7 @@
     </div>
   </section>
 
-  <!-- HOW IT WORKS + SAMPLE TRIVIA (directly after Prizes) -->
+  <!-- HOW IT WORKS + SAMPLE TRIVIA -->
   <section class="how-section" id="how">
     <div class="how-container">
       <h2 class="how-heading">How It <span>Works</span></h2>
@@ -962,7 +963,7 @@
           No purchase necessary. One entry per email. 18+ only.
         </p>
 
-        <!-- Replace onsubmit with a Netlify Function endpoint for production -->
+        <!-- Submissions are sent to the Netlify Function at /.netlify/functions/send-telegram -->
         <form class="join-form" id="entry-form" name="christmas-trivia" method="POST" data-netlify="true" netlify-honeypot="website" onsubmit="return handleEntry(event)">
           <input type="hidden" name="form-name" value="christmas-trivia" />
           <p class="hp-field"><label>Website <input name="website" type="text" /></label></p>
@@ -1108,7 +1109,7 @@
     setInterval(tickCountdown, 1000);
 
     /* ================= ENTRY HANDLER ================= */
-    function handleEntry(event) {
+    async function handleEntry(event) {
       event.preventDefault();
 
       const form = event.target;
@@ -1118,51 +1119,76 @@
         return false;
       }
 
-      /* Generate entry code */
-      const code = 'CA-XMAS-' + Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('entry-code').textContent = code;
+      /* Disable submit while sending */
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.textContent : 'Submit My Entry';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
 
-      /* Build manager links with code prefilled */
-      const msg = encodeURIComponent(
-        `Hi! I'm claiming my Cooper Alan Christmas Trivia entry. My code is ${code}. Here are my trivia answers: `
-      );
-      document.getElementById('wa-link').href = `https://wa.me/16155550142?text=${msg}`;
-      document.getElementById('tg-link').href = `https://t.me/CooperAlanMgr`;
+      /* Gather form data */
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
 
-      /* Share links */
-      const shareText = encodeURIComponent(
-        `I just entered Cooper Alan's Christmas Trivia — Golden Ticket Giveaway! 🎄 Use my code ${code} and enter too:`
-      );
-      document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${shareText}`;
-      document.getElementById('share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}&quote=${shareText}`;
+      try {
+        /* Send to Netlify Function which forwards to Telegram */
+        const response = await fetch('/.netlify/functions/send-telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
 
-      /* Swap views */
-      const grid = document.getElementById('entry-grid');
-      const panel = document.getElementById('confirm-panel');
-      grid.style.display = 'none';
-      panel.hidden = false;
-
-      /* Scroll to confirmation */
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-      /* Copy code button */
-      const copyBtn = document.getElementById('copy-code');
-      copyBtn.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(code);
-          copyBtn.textContent = 'Copied!';
-          setTimeout(() => (copyBtn.textContent = 'Copy My Code'), 1800);
-        } catch (e) {
-          prompt('Copy your entry code:', code);
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status);
         }
-      };
 
-      /* NOTE FOR PRODUCTION:
-         - Send form data to a Netlify Function / Airtable / Google Sheet
-         - Return the manager contact + code from the function (not hardcoded)
-         - Verify answers before prize fulfillment
-         - Add reCAPTCHA / Turnstile + rate limiting
-      */
+        /* Success — generate entry code */
+        const code = 'CA-XMAS-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('entry-code').textContent = code;
+
+        /* Build manager links with code prefilled */
+        const msg = encodeURIComponent(
+          `Hi! I'm claiming my Cooper Alan Christmas Trivia entry. My code is ${code}. Here are my trivia answers: `
+        );
+        document.getElementById('wa-link').href = `https://wa.me/16155550142?text=${msg}`;
+        document.getElementById('tg-link').href = `https://t.me/CooperAlanMgr`;
+
+        /* Share links */
+        const shareText = encodeURIComponent(
+          `I just entered Cooper Alan's Christmas Trivia — Golden Ticket Giveaway! 🎄 Use my code ${code} and enter too:`
+        );
+        document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${shareText}`;
+        document.getElementById('share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}&quote=${shareText}`;
+
+        /* Swap views */
+        const grid = document.getElementById('entry-grid');
+        const panel = document.getElementById('confirm-panel');
+        grid.style.display = 'none';
+        panel.hidden = false;
+
+        /* Scroll to confirmation */
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        /* Copy code button */
+        const copyBtn = document.getElementById('copy-code');
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => (copyBtn.textContent = 'Copy My Code'), 1800);
+          } catch (e) {
+            prompt('Copy your entry code:', code);
+          }
+        };
+      } catch (err) {
+        console.error('Entry submission error:', err);
+        alert('Something went wrong submitting your entry. Please check your connection and try again.');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
 
       return false;
     }
