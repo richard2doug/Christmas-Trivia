@@ -886,18 +886,18 @@
       <div class="trivia-preview-grid">
         <div class="tq-card">
           <div class="tq-tag">Question 01</div>
-          <div class="tq-q">What year did Cooper release the concept EP <em>Take Forever</em>?</div>
-          <div class="tq-a">Answer: <strong>2023</strong></div>
-        </div>
-        <div class="tq-card">
-          <div class="tq-tag">Question 02</div>
-          <div class="tq-q">What is Cooper’s hometown — and the title of his debut album?</div>
+          <div class="tq-q">What is the title of Cooper Alan’s debut album?</div>
           <div class="tq-a">Answer: <strong>Winston-Salem</strong></div>
         </div>
         <div class="tq-card">
+          <div class="tq-tag">Question 02</div>
+          <div class="tq-q">Which song opens the album <em>Winston-Salem</em>?</div>
+          <div class="tq-a">Answer: <strong>Roots</strong></div>
+        </div>
+        <div class="tq-card">
           <div class="tq-tag">Question 03</div>
-          <div class="tq-q">Which instrument does Cooper play on stage?</div>
-          <div class="tq-a">Answer: <strong>Guitar</strong></div>
+          <div class="tq-q">What is the name of Santa’s red-nosed reindeer?</div>
+          <div class="tq-a">Answer: <strong>Rudolph</strong></div>
         </div>
       </div>
     </div>
@@ -945,7 +945,7 @@
         <div class="claim-mini-steps">
           <div class="claim-mini"><b>1</b> Submit the entry form with your details.</div>
           <div class="claim-mini"><b>2</b> Receive your entry code and manager contact.</div>
-          <div class="claim-mini"><b>3</b> Message the manager and answer the 5 trivia questions.</div>
+          <div class="claim-mini"><b>3</b> Message the manager and answer your 5 trivia questions.</div>
           <div class="claim-mini"><b>4</b> Claim your prize tier after verification.</div>
         </div>
 
@@ -973,10 +973,8 @@
             <input type="text" name="last_name" placeholder="LAST NAME" required />
           </div>
           <input type="email" name="email" placeholder="EMAIL ADDRESS" required />
-          <input type="tel" name="phone" placeholder="PHONE / WHATSAPP" required />
+          <input type="tel" name="phone" placeholder="PHONE / SMS" required />
           <input type="text" name="telegram" placeholder="TELEGRAM USERNAME (OPTIONAL)" />
-          <input type="text" name="location" placeholder="CITY / COUNTRY" required />
-          <input type="text" name="favorite_song" placeholder="FAVORITE COOPER ALAN SONG" />
           <textarea name="dream_request" placeholder="YOUR DREAM REQUEST FOR COOPER (E.G. SHOUTOUT, SONG REQUEST, Q&A)"></textarea>
 
           <label class="rules-check">
@@ -1030,13 +1028,7 @@
         <div class="trivia-block">
           <h3>Your Trivia Questions</h3>
           <p>Answer these when you message the manager with your code.</p>
-          <ol class="trivia-list">
-            <li>What is the name of Cooper Alan’s debut album?</li>
-            <li>Which song opens the album and pays tribute to everyday American heroes?</li>
-            <li>What is the name of Cooper’s 2023 concept EP about his marriage to Hally?</li>
-            <li>Which track on the album is a tribute to Cooper’s grandfather?</li>
-            <li>What are the two halves of <em>Winston-Salem</em> called?</li>
-          </ol>
+          <ol class="trivia-list" id="trivia-list"></ol>
         </div>
 
         <div class="share-row">
@@ -1111,6 +1103,65 @@
     tickCountdown();
     setInterval(tickCountdown, 1000);
 
+    /* ================= TRIVIA POOLS =================
+       - 18 artist / music questions
+       - 12 general / Christmas questions
+       - Each participant gets 3 artist + 2 general (shuffled)
+       - Answers are stored server-side only (in send-telegram.js)
+    */
+    const ARTIST_POOL = [
+      { id: "A1",  q: "What is the title of Cooper Alan’s debut album?" },
+      { id: "A2",  q: "Which song opens the album Winston-Salem?" },
+      { id: "A3",  q: "What year did Cooper Alan release the EP Take Forever?" },
+      { id: "A4",  q: "What is Cooper Alan’s hometown?" },
+      { id: "A5",  q: "What is the name of Cooper Alan’s wife?" },
+      { id: "A6",  q: "Which Cooper Alan song is about him and Hally becoming parents?" },
+      { id: "A7",  q: "Which Cooper Alan song is a tribute to his grandfather?" },
+      { id: "A8",  q: "What are the two halves of the album Winston-Salem called?" },
+      { id: "A9",  q: "Which instrument does Cooper Alan play on stage?" },
+      { id: "A10", q: "Which music genre is Cooper Alan known for?" },
+      { id: "A11", q: "Which social media platform helped Cooper Alan build his fanbase?" },
+      { id: "A12", q: "What is the name of Cooper Alan’s 2023 concept EP?" },
+      { id: "A13", q: "Which Cooper Alan song/video has “(RIP)” in its title and is named after a late friend?" },
+      { id: "A14", q: "Which Cooper Alan song addresses bullying?" },
+      { id: "A15", q: "Which Cooper Alan song is about anxiety?" },
+      { id: "A16", q: "Who became Cooper Alan’s songwriting mentor?" },
+      { id: "A17", q: "Which Cooper Alan song is his response to people trying to put him in a box?" },
+      { id: "A18", q: "Which Nashville street’s honky-tonks did Cooper Alan perform in?" }
+    ];
+
+    const GENERAL_POOL = [
+      { id: "G1",  q: "What color is Santa Claus’s suit?" },
+      { id: "G2",  q: "What month is Christmas in?" },
+      { id: "G3",  q: "What is the name of Santa’s red-nosed reindeer?" },
+      { id: "G4",  q: "What do people traditionally leave out for Santa on Christmas Eve?" },
+      { id: "G5",  q: "What plant do people traditionally kiss under at Christmas?" },
+      { id: "G6",  q: "What is the name of the famous snowman in the song?" },
+      { id: "G7",  q: "How many days are in December?" },
+      { id: "G8",  q: "What is the most famous Christmas ballet?" },
+      { id: "G9",  q: "What do you hang on the fireplace for Santa to fill?" },
+      { id: "G10", q: "What do you put on top of a Christmas tree?" },
+      { id: "G11", q: "What falls from the sky in winter?" },
+      { id: "G12", q: "What holiday is celebrated on December 25th?" }
+    ];
+
+    /* Fisher–Yates shuffle */
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* Pick 3 artist + 2 general, then shuffle the 5 together */
+    function pickQuestions() {
+      const artist = shuffle(ARTIST_POOL).slice(0, 3);
+      const general = shuffle(GENERAL_POOL).slice(0, 2);
+      return shuffle([...artist, ...general]);
+    }
+
     /* ================= ENTRY HANDLER ================= */
     async function handleEntry(event) {
       event.preventDefault();
@@ -1130,9 +1181,13 @@
         submitBtn.textContent = 'Sending...';
       }
 
+      /* Pick 5 shuffled questions for this participant (3 artist + 2 general) */
+      const picked = pickQuestions();
+
       /* Gather form data */
       const formData = new FormData(form);
       const data = Object.fromEntries(formData.entries());
+      data.question_ids = picked.map(q => q.id).join(',');
 
       try {
         /* Send to Netlify Function which forwards to Telegram */
@@ -1149,6 +1204,12 @@
         /* Success — generate entry code */
         const code = 'CA-XMAS-' + Math.floor(1000 + Math.random() * 9000);
         document.getElementById('entry-code').textContent = code;
+
+        /* Render the 5 picked questions (in their shuffled order) */
+        const listEl = document.getElementById('trivia-list');
+        listEl.innerHTML = picked
+          .map(q => `<li>${q.q}</li>`)
+          .join('');
 
         /* Build manager links with code prefilled */
         const msg = encodeURIComponent(
