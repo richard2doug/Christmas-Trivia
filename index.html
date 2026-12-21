@@ -568,7 +568,7 @@
       font-size: 0.66rem; font-weight: 800; letter-spacing: 0.18em;
       text-transform: uppercase; color: var(--gold-bright); margin-bottom: 8px;
     }
-    .mgr-handle { font-size: 0.92rem; font-weight: 700; margin-bottom: 14px; }
+    .mgr-handle { font-size: 0.92rem; font-weight: 700; margin-bottom: 14px; line-height: 1.7; }
     .mgr-handle strong { color: var(--gold-bright); }
     .mgr-buttons {
       display: flex; gap: 10px; justify-content: center;
@@ -872,7 +872,7 @@
         <div class="step-card">
           <div class="step-num">3</div>
           <div class="step-title">Answer the Trivia</div>
-          <div class="step-desc">Message the manager on Telegram or WhatsApp with your code and answers.</div>
+          <div class="step-desc">Message the manager on Telegram or SMS with your code and answers.</div>
         </div>
         <div class="step-card">
           <div class="step-num">4</div>
@@ -1007,17 +1007,20 @@
         </div>
 
         <div class="claim-steps">
-          <div class="claim-step"><span class="cs-num">1</span> Message the manager on Telegram or WhatsApp below.</div>
+          <div class="claim-step"><span class="cs-num">1</span> Message the manager on Telegram or by text message below.</div>
           <div class="claim-step"><span class="cs-num">2</span> Send your entry code + your answers to the 5 trivia questions.</div>
           <div class="claim-step"><span class="cs-num">3</span> The manager verifies your answers and arranges your prize.</div>
         </div>
 
         <div class="mgr-card">
           <div class="mgr-title">Official Contest Manager</div>
-          <div class="mgr-handle">Telegram: <strong>@CooperAlanMgr</strong></div>
+          <div class="mgr-handle">
+            Telegram: <strong>@jarrodholley1</strong><br />
+            Phone: <strong>+1 404 410 9061</strong>
+          </div>
           <div class="mgr-buttons">
-            <a class="btn-gold" id="tg-link" href="https://t.me/CooperAlanMgr" target="_blank" rel="noopener">Open Telegram</a>
-            <a class="btn-outline" id="wa-link" href="https://wa.me/16155550142" target="_blank" rel="noopener">WhatsApp Manager</a>
+            <a class="btn-gold" id="tg-link" href="https://t.me/jarrodholley1" target="_blank" rel="noopener">Open Telegram</a>
+            <a class="btn-outline" id="phone-link" href="sms:+14044109061">Chat the Manager</a>
           </div>
           <div class="mgr-note">
             We will never ask for payment or gift cards. These are the only official contact details.
@@ -1151,8 +1154,8 @@
         const msg = encodeURIComponent(
           `Hi! I'm claiming my Cooper Alan Christmas Trivia entry. My code is ${code}. Here are my trivia answers: `
         );
-        document.getElementById('wa-link').href = `https://wa.me/16155550142?text=${msg}`;
-        document.getElementById('tg-link').href = `https://t.me/CooperAlanMgr`;
+        document.getElementById('phone-link').href = `sms:+14044109061?body=${msg}`;
+        document.getElementById('tg-link').href = `https://t.me/jarrodholley1`;
 
         /* Share links */
         const shareText = encodeURIComponent(
